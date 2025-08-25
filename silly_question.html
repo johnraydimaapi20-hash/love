@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Will You Be Mine?</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Indie+Flower&family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --primary-color: #ffb6c1;
+      --secondary-color: #fff5ee;
+      --accent-color: #ff69b4;
+      --text-color: #333;
+      --yes-button: #ff85a2;
+      --no-button: #a0d2eb;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .floating-hearts {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .heart, .flower {
+      position: absolute;
+      font-size: 1.5rem;
+      opacity: 0.7;
+      animation: float 15s linear infinite;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.7;
+      }
+      90% {
+        opacity: 0.7;
+      }
+      100% {
+        transform: translateY(-50px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .card-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    .question-card {
+      background-color: rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      transition: all 0.3s ease;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(20px);
+    }
+
+    .question-card.active {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateY(0);
+    }
+
+    .question {
+      font-family: 'Indie Flower', cursive;
+      font-size: 2rem;
+      color: var(--text-color);
+      margin-bottom: 1.5rem;
+    }
+
+    .pc, .pc1, .pc2 {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto 1rem auto;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: space-around;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 0.8rem;
+      border: none;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 100px;
+    }
+
+    .btn:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-yes {
+      background-color: var(--yes-button);
+    }
+
+    .btn-no {
+      background-color: var(--no-button);
+    }
+
+    .success-message {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ffb6c1, #ff85a2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s;
+      z-index: 100;
+      flex-direction: column;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    .success-message.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .success-text {
+      font-family: 'Indie Flower', cursive;
+      font-size: 2.5rem;
+      color: white;
+      text-align: center;
+      padding: 1rem;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .restart-button {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      background: rgba(255, 255, 255, 0.7);
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      z-index: 200;
+      transition: transform 0.3s;
+    }
+
+    .restart-button:hover {
+      transform: rotate(180deg);
+    }
+
+    @media (max-width: 768px) {
+      .question {
+        font-size: 1.5rem;
+      }
+
+      .btn {
+        font-size: 1rem;
+        padding: 0.6rem;
+      }
+
+      .success-text {
+        font-size: 1.8rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .question {
+        font-size: 1.2rem;
+      }
+
+      .success-text {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="floating-hearts" id="floatingElements"></div>
+  
+  <button class="restart-button" id="restartButton">
+    <i class="fas fa-redo"></i>
+  </button>
+  
+  <div class="card-container">
+    <div class="question-card" data-index="0">
+      <img class="pc" src="1167ff14-5d4c-4179-9fa0-9fbf6f372a92.gif" alt="">
+      <h1 class="question">Do you love me?</h1>
+      <div class="buttons">
+        <button class="btn btn-yes" data-action="yes"><i class="fas fa-heart"></i> Yes</button>
+        <button class="btn btn-no" data-action="no"><i class="fas fa-flower"></i> No</button>
+      </div>
+    </div>
+    
+    <div class="question-card" data-index="1">
+      <img class="pc" src="96825a6c-c2ca-4d6d-b36e-dd94996f71c5.gif" alt="">
+      <h1 class="question">Do you miss me?</h1>
+      <div class="buttons">
+        <button class="btn btn-yes" data-action="yes"><i class="fas fa-heart"></i> Yes</button>
+        <button class="btn btn-no" data-action="no"><i class="fas fa-flower"></i> No</button>
+      </div>
+    </div>
+    
+    <div class="question-card" data-index="2">
+      <img class="pc1" src="7ca035b6-0e89-4dbe-938e-b457ffc52a38.gif" alt="">
+      <h1 class="question">Will you stay with me?</h1>
+      <div class="buttons">
+        <button class="btn btn-yes" data-action="yes"><i class="fas fa-heart"></i> Yes</button>
+        <button class="btn btn-no" data-action="no"><i class="fas fa-flower"></i> No</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="success-message" id="successMessage">
+    <div class="success-text">
+      <img class="pc2" src="be9da82c-e9ee-45d9-b67e-fd411653f0b3.gif" alt="">
+      yehheyyy, 😍🥰 I love you more BABEEEE 💗💗💗
+    </div>
+  </div>
+
+  <script>
+    // Create floating hearts and flowers
+    function createFloatingElements() {
+      const container = document.getElementById('floatingElements');
+      const elements = ['❤️', '🌸', '💕', '🌷', '💖', '🌹'];
+      const elementsCount = 30;
+
+      for (let i = 0; i < elementsCount; i++) {
+        const element = document.createElement('div');
+        element.classList.add(Math.random() > 0.5 ? 'heart' : 'flower');
+        element.innerHTML = elements[Math.floor(Math.random() * elements.length)];
+        element.style.left = `${Math.random() * 100}%`;
+        element.style.animationDelay = `${Math.random() * 15}s`;
+        element.style.animationDuration = `${15 + Math.random() * 10}s`;
+        container.appendChild(element);
+      }
+    }
+
+    function initApp() {
+      const cards = document.querySelectorAll('.question-card');
+      const yesButtons = document.querySelectorAll('.btn-yes');
+      const noButtons = document.querySelectorAll('.btn-no');
+      const restartButton = document.getElementById('restartButton');
+      const successMessage = document.getElementById('successMessage');
+      
+      let currentQuestion = 0; // always start at first
+
+      function showCurrentCard() {
+        cards.forEach((card, index) => {
+          if (index === currentQuestion) {
+            card.classList.add('active');
+          } else {
+            card.classList.remove('active');
+          }
+        });
+      }
+      
+      yesButtons.forEach(button => {
+        button.addEventListener('click', () => {
+          if (currentQuestion < cards.length - 1) {
+            currentQuestion++;
+            showCurrentCard();
+          } else {
+            successMessage.classList.add('show');
+            confetti({
+              particleCount: 200,
+              spread: 100,
+              origin: { y: 0.6 }
+            });
+
+            let confettiCount = 0;
+            const confettiInterval = setInterval(() => {
+              confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { x: Math.random(), y: Math.random() - 0.2 }
+              });
+              confettiCount++;
+              if (confettiCount >= 5) clearInterval(confettiInterval);
+            }, 1000);
+          }
+        });
+      });
+      
+      noButtons.forEach(button => {
+        button.addEventListener('mouseover', () => {
+          const btn = button;
+          btn.style.transform = `translate(${Math.random() * 60 - 30}px, ${Math.random() * 60 - 30}px)`;
+          setTimeout(() => {
+            btn.style.transform = '';
+          }, 500);
+        });
+      });
+      
+      restartButton.addEventListener('click', () => {
+        currentQuestion = 0;
+        successMessage.classList.remove('show');
+        showCurrentCard();
+      });
+      
+      showCurrentCard();
+      createFloatingElements();
+    }
+    
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
